@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pantalla de Sesión | SENATI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #07090f;
+            --card-bg: rgba(15, 22, 38, 0.85);
+            --card-border: rgba(56, 189, 248, 0.18);
+            --senati-blue: #004b93;
+            --senati-cyan: #0ea5e9;
+            --accent-glow: rgba(14, 165, 233, 0.45);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            user-select: none;
+        }
+
+        /* Fondo técnico sutil */
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                radial-gradient(circle at 50% 45%, rgba(0, 75, 147, 0.28) 0%, rgba(7, 9, 15, 0.96) 72%),
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 42px 42px, 42px 42px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Barra Superior */
+        header {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            letter-spacing: 0.12em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .senati-badge {
+            background: linear-gradient(135deg, var(--senati-blue), #0284c7);
+            color: #fff;
+            font-weight: 700;
+            padding: 0.35rem 0.85rem;
+            border-radius: 6px;
+            letter-spacing: 0.16em;
+            box-shadow: 0 0 18px rgba(14, 165, 233, 0.35);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.82rem;
+        }
+
+        .course-title-input {
+            background: transparent;
+            border: 1px dashed transparent;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            width: 340px;
+            transition: all 0.2s;
+        }
+
+        .course-title-input:hover, .course-title-input:focus {
+            border-color: rgba(56, 189, 248, 0.4);
+            color: var(--text-main);
+            outline: none;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-main);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            background: rgba(14, 165, 233, 0.2);
+            border-color: var(--senati-cyan);
+        }
+
+        /* Tarjeta Central */
+        main {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex: 1;
+            padding: 1rem;
+        }
+
+        .stage-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 3.5rem 4.5rem;
+            text-align: center;
+            max-width: 780px;
+            width: 100%;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--senati-cyan);
+            margin-bottom: 1.25rem;
+        }
+
+        .pulse-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--senati-cyan);
+            box-shadow: 0 0 10px var(--senati-cyan);
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.8); }
+        }
+
+        h1.headline {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.4rem, 4.5vw, 3.6rem);
+            font-weight: 700;
+            line-height: 1.15;
+            margin-bottom: 1rem;
+            color: #ffffff;
+        }
+
+        h1.headline span {
+            color: var(--senati-cyan);
+            font-style: italic;
+        }
+
+        .big-clock {
+            font-size: clamp(3.5rem, 7vw, 5.5rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+            margin: 0.5rem 0 1rem 0;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .sub-caption {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 2.2rem;
+            min-height: 1.4rem;
+        }
+
+        /* Temporizador para Break / Breve */
+        .timer-controls {
+            display: none;
+            justify-content: center;
+            gap: 0.6rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .timer-controls.active {
+            display: flex;
+        }
+
+        .preset-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .preset-btn:hover {
+            color: #fff;
+            border-color: var(--senati-cyan);
+            background: rgba(14, 165, 233, 0.15);
+        }
+
+        /* Botón Principal */
+        .cta-btn {
+            background: linear-gradient(135deg, #0284c7 0%, #004b93 100%);
+            color: #ffffff;
+            border: 1px solid rgba(125, 211, 252, 0.35);
+            padding: 0.95rem 2.6rem;
+            border-radius: 999px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.82rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 10px 30px var(--accent-glow);
+            transition: all 0.25s ease;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 36px rgba(14, 165, 233, 0.65);
+            filter: brightness(1.1);
+        }
+
+        .cta-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Barra Inferior: Selector de Modos y Reproductor de Audio */
+        footer {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2.5rem;
+        }
+
+        .audio-panel {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(15, 22, 38, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.45rem 1rem;
+            border-radius: 999px;
+            backdrop-filter: blur(12px);
+        }
+
+        .play-music-btn {
+            background: var(--senati-cyan);
+            color: #07090f;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .play-music-btn:hover {
+            transform: scale(1.08);
+        }
+
+        .music-info {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.72rem;
+        }
+
+        .music-title {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .music-sub {
+            color: var(--text-muted);
+            font-size: 0.65rem;
+        }
+
+        .volume-slider {
+            width: 65px;
+            accent-color: var(--senati-cyan);
+            cursor: pointer;
+        }
+
+        .upload-audio-label {
+            font-size: 0.7rem;
+            color: var(--senati-cyan);
+            cursor: pointer;
+            padding: 0.25rem 0.55rem;
+            border-radius: 6px;
+            background: rgba(14, 165, 233, 0.12);
+            border: 1px solid rgba(14, 165, 233, 0.25);
+            transition: all 0.2s;
+        }
+
+        .upload-audio-label:hover {
+            background: rgba(14, 165, 233, 0.25);
+        }
+
+        /* Selector de Estados Central (Inicio, Break, Breve, Fin) */
+        .mode-switcher {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(15, 22, 38, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.4rem;
+            border-radius: 999px;
+            backdrop-filter: blur(12px);
+        }
+
+        .mode-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            padding: 0.55rem 1.25rem;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .mode-btn:hover {
+            color: #fff;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #0284c7, #004b93);
+            color: #ffffff;
+            box-shadow: 0 4px 16px rgba(14, 165, 233, 0.45);
+        }
+
+        .footer-brand {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            opacity: 0.75;
+        }
+
+        /* Ecualizador animado */
+        .eq-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 14px;
+            width: 16px;
+        }
+        .eq-bar {
+            width: 3px;
+            background: var(--senati-cyan);
+            height: 4px;
+            border-radius: 2px;
+            transition: height 0.15s;
+        }
+        .playing .eq-bar:nth-child(1) { animation: eq 0.6s infinite alternate; }
+        .playing .eq-bar:nth-child(2) { animation: eq 0.4s infinite alternate 0.2s; }
+        .playing .eq-bar:nth-child(3) { animation: eq 0.7s infinite alternate 0.1s; }
+
+        @keyframes eq {
+            0% { height: 3px; }
+            100% { height: 14px; }
+        }
+
+        @media (max-width: 850px) {
+            footer {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .stage-card {
+                padding: 2.2rem 1.5rem;
+            }
+            .course-title-input {
+                width: 190px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+
+    <!-- Barra Superior -->
+    <header>
+        <div class="header-left">
+            <span class="senati-badge">SENATI</span>
+            <span id="live-date">CARGANDO FECHA...</span>
+            <span>|</span>
+            <input type="text" class="course-title-input" value="MÓDULO TÉCNICO • SESIÓN EN VIVO" title="Haz clic para editar el nombre del curso">
+        </div>
+        <div class="header-right">
+            <span id="mini-clock">00:00:00 PM</span>
+            <button class="icon-btn" id="fullscreen-btn" title="Pantalla Completa">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Tarjeta Principal -->
+    <main>
+        <div class="stage-card">
+            <div class="status-pill">
+                <span class="pulse-dot" id="status-dot"></span>
+                <span id="status-tag">TODO LISTO</span>
+            </div>
+
+            <h1 class="headline" id="main-headline">Iniciamos <span>ahora.</span></h1>
+            
+            <div class="big-clock" id="main-display">07:00 PM</div>
+            
+            <p class="sub-caption" id="sub-caption">Pulsa para abrir la sesión y activar el audio ambiental</p>
+
+            <!-- Controles de tiempo para modos Break / Breve -->
+            <div class="timer-controls" id="timer-controls">
+                <button class="preset-btn" onclick="setCountdown(5)">5 min</button>
+                <button class="preset-btn" onclick="setCountdown(10)">10 min</button>
+                <button class="preset-btn" onclick="setCountdown(15)">15 min</button>
+                <button class="preset-btn" onclick="setCountdown(20)">20 min</button>
+            </div>
+
+            <button class="cta-btn" id="action-btn" onclick="handleMainAction()">INICIAR LA CLASE</button>
+        </div>
+    </main>
+
+    <!-- Barra Inferior -->
+    <footer>
+        <!-- Control de Música Ambiental (Sintetizador Lo-Fi integrado + MP3 propio) -->
+        <div class="audio-panel" id="audio-panel">
+            <button class="play-music-btn" id="music-toggle" onclick="toggleAudio()" title="Reproducir / Pausar música">
+                ▶
+            </button>
+            <div class="eq-bars" id="eq-bars">
+                <div class="eq-bar"></div>
+                <div class="eq-bar"></div>
+                <div class="eq-bar"></div>
+            </div>
+            <div class="music-info">
+                <span class="music-title" id="track-name">Ambient Focus (Generado)</span>
+                <span class="music-sub" id="track-status">Audio en espera</span>
+            </div>
+            <input type="range" class="volume-slider" id="vol-slider" min="0" max="1" step="0.05" value="0.35" title="Volumen">
+            <label class="upload-audio-label" title="Cargar tu propia canción MP3">
+                + MP3
+                <input type="file" id="mp3-upload" accept="audio/*" hidden onchange="loadCustomAudio(event)">
+            </label>
+        </div>
+
+        <!-- Selector de Estados -->
+        <div class="mode-switcher">
+            <button class="mode-btn active" data-mode="inicio" onclick="switchMode('inicio')">INICIO</button>
+            <button class="mode-btn" data-mode="break" onclick="switchMode('break')">BREAK</button>
+            <button class="mode-btn" data-mode="breve" onclick="switchMode('breve')">BREVE</button>
+            <button class="mode-btn" data-mode="fin" onclick="switchMode('fin')">FIN</button>
+        </div>
+
+        <div class="footer-brand">
+            INSTRUCTOR • SENATI PIURA
+        </div>
+    </footer>
+
+    <audio id="custom-audio" loop></audio>
+
+    <script>
+        let currentMode = 'inicio';
+        let countdownSeconds = 600; // 10 min por defecto
+        let countdownInterval = null;
+        let isAudioPlaying = false;
+        let usingCustomFile = false;
+
+        // Web Audio API: Sintetizador ambiental suave (sin depender de internet ni enlaces externos)
+        let audioCtx = null;
+        let masterGain = null;
+        let synthInterval = null;
+
+        function initSynth() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = document.getElementById('vol-slider').value * 0.25;
+                masterGain.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playAmbientChord() {
+            if (!isAudioPlaying || usingCustomFile) return;
+            initSynth();
+            // Acordes cálidos relajantes (Cmaj9, Am9, Fmaj7, G6)
+            const chords = [
+                [261.63, 329.63, 392.00, 493.88, 587.33],
+                [220.00, 261.63, 329.63, 392.00, 493.88],
+                [174.61, 220.00, 261.63, 329.63],
+                [196.00, 246.94, 293.66, 329.63]
+            ];
+            const chord = chords[Math.floor(Math.random() * chords.length)];
+            const now = audioCtx.currentTime;
+
+            chord.forEach((freq) => {
+                const osc = audioCtx.createOscillator();
+                const noteGain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+
+                noteGain.gain.setValueAtTime(0.001, now);
+                noteGain.gain.exponentialRampToValueAtTime(0.18 / chord.length, now + 1.2);
+                noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 4.8);
+
+                osc.connect(noteGain);
+                noteGain.connect(masterGain);
+
+                osc.start(now);
+                osc.stop(now + 5.0);
+            });
+        }
+
+        function startAudio() {
+            isAudioPlaying = true;
+            document.getElementById('music-toggle').textContent = '❚❚';
+            document.getElementById('audio-panel').classList.add('playing');
+            document.getElementById('track-status').textContent = 'Reproduciendo...';
+
+            if (usingCustomFile) {
+                const audioEl = document.getElementById('custom-audio');
+                audioEl.volume = document.getElementById('vol-slider').value;
+                audioEl.play();
+            } else {
+                playAmbientChord();
+                clearInterval(synthInterval);
+                synthInterval = setInterval(playAmbientChord, 4200);
+            }
+        }
+
+        function stopAudio() {
+            isAudioPlaying = false;
+            document.getElementById('music-toggle').textContent = '▶';
+            document.getElementById('audio-panel').classList.remove('playing');
+            document.getElementById('track-status').textContent = 'Pausado';
+
+            if (usingCustomFile) {
+                document.getElementById('custom-audio').pause();
+            } else {
+                clearInterval(synthInterval);
+            }
+        }
+
+        function toggleAudio() {
+            if (isAudioPlaying) stopAudio();
+            else startAudio();
+        }
+
+        document.getElementById('vol-slider').addEventListener('input', (e) => {
+            const val = e.target.value;
+            if (masterGain) masterGain.gain.value = val * 0.25;
+            document.getElementById('custom-audio').volume = val;
+        });
+
+        function loadCustomAudio(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            stopAudio();
+            usingCustomFile = true;
+            const url = URL.createObjectURL(file);
+            const audioEl = document.getElementById('custom-audio');
+            audioEl.src = url;
+            document.getElementById('track-name').textContent = file.name.slice(0, 24);
+            startAudio();
+        }
+
+        // Reloj y Fecha en tiempo real
+        function updateDateTime() {
+            const now = new Date();
+            const days = ['DOMINGO', 'LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO'];
+            const months = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
+            
+            document.getElementById('live-date').textContent = 
+                `${days[now.getDay()]} ${now.getDate()} DE ${months[now.getMonth()]}, ${now.getFullYear()}`;
+
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            const hours12 = hours % 12 || 12;
+            const hoursPadded = String(hours12).padStart(2, '0');
+
+            document.getElementById('mini-clock').textContent = `${hoursPadded}:${minutes}:${seconds} ${ampm}`;
+
+            if (currentMode === 'inicio' || currentMode === 'fin') {
+                document.getElementById('main-display').textContent = `${hoursPadded}:${minutes} ${ampm}`;
+            }
+        }
+
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+
+        // Cambio de Modos (INICIO, BREAK, BREVE, FIN)
+        function switchMode(mode) {
+            currentMode = mode;
+            clearInterval(countdownInterval);
+
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === mode);
+            });
+
+            const statusTag = document.getElementById('status-tag');
+            const headline = document.getElementById('main-headline');
+            const caption = document.getElementById('sub-caption');
+            const actionBtn = document.getElementById('action-btn');
+            const timerControls = document.getElementById('timer-controls');
+
+            timerControls.classList.remove('active');
+
+            if (mode === 'inicio') {
+                statusTag.textContent = 'TODO LISTO';
+                headline.innerHTML = 'Iniciamos <span>ahora.</span>';
+                caption.textContent = 'Pulsa para abrir la sesión y activar el audio ambiental';
+                actionBtn.textContent = 'INICIAR LA CLASE';
+                updateDateTime();
+            } 
+            else if (mode === 'break') {
+                statusTag.textContent = 'RECESO PROGRAMADO';
+                headline.innerHTML = 'Tomamos un <span>break.</span>';
+                caption.textContent = 'Regresamos en breve para continuar con la práctica';
+                actionBtn.textContent = 'REANUDAR CLASE';
+                timerControls.classList.add('active');
+                setCountdown(15);
+            } 
+            else if (mode === 'breve') {
+                statusTag.textContent = 'PAUSA TÉCNICA';
+                headline.innerHTML = 'Volvemos en <span>breve.</span>';
+                caption.textContent = 'Preparando entorno de laboratorio / demostración';
+                actionBtn.textContent = 'CONTINUAR SESIÓN';
+                timerControls.classList.add('active');
+                setCountdown(5);
+            } 
+            else if (mode === 'fin') {
+                statusTag.textContent = 'SESIÓN FINALIZADA';
+                headline.innerHTML = 'Gracias por <span>participar.</span>';
+                caption.textContent = 'Revisa el material y las actividades en la plataforma Blackboard';
+                actionBtn.textContent = 'CERRAR MÚSICA';
+                updateDateTime();
+            }
+        }
+
+        function setCountdown(minutes) {
+            clearInterval(countdownInterval);
+            countdownSeconds = minutes * 60;
+            renderCountdown();
+            countdownInterval = setInterval(() => {
+                if (countdownSeconds > 0) {
+                    countdownSeconds--;
+                    renderCountdown();
+                } else {
+                    clearInterval(countdownInterval);
+                    document.getElementById('main-display').textContent = '00:00';
+                }
+            }, 1000);
+        }
+
+        function renderCountdown() {
+            const m = String(Math.floor(countdownSeconds / 60)).padStart(2, '0');
+            const s = String(countdownSeconds % 60).padStart(2, '0');
+            document.getElementById('main-display').textContent = `${m}:${s}`;
+        }
+
+        function handleMainAction() {
+            if (currentMode === 'inicio') {
+                if (!isAudioPlaying) startAudio();
+                document.getElementById('status-tag').textContent = 'EN VIVO • BIENVENIDOS';
+                document.getElementById('sub-caption').textContent = 'Audio ambiental activo • Listos para comenzar';
+            } else if (currentMode === 'break' || currentMode === 'breve') {
+                switchMode('inicio');
+            } else if (currentMode === 'fin') {
+                stopAudio();
+            }
+        }
+
+        // Pantalla completa
+        document.getElementById('fullscreen-btn').addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        });
+    </script>
+</body>
+</html>
